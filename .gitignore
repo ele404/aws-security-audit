@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.aws/
+report*.json
+report*.html
+*.pem
+# log di CloudTrail: possono contenere dati dell'account, non committarli
+cloudtrail-logs/
+*.cloudtrail.json
