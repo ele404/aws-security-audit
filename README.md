@@ -76,7 +76,7 @@ Analysing old logs is not real-time monitoring: it finds traces after the fact, 
 
 ## Report
 
-Terminal output always. With `-o`, a JSON report (every finding with service, resource, severity, detail and remediation) or, for a `.html` name, a web page. The report lists the five highest-risk resources so you know where to start.
+Terminal output always. With `-o`, a JSON report (every finding with service, resource, severity, detail and remediation, plus the services, regions and severity filter used, so that two reports can be checked for the same scope before comparing them) or, for a `.html` name, a web page. The report lists the five highest-risk resources so you know where to start.
 
 ## Example (live checks, made-up data)
 
@@ -107,7 +107,7 @@ pip install -r requirements.txt
 python3 -m unittest -v
 ```
 
-77 tests, no AWS account and no network. boto3 is mocked, CloudTrail events are written by hand from the documented format, and the HTML report is checked for escaping. They run on Python 3.9 to 3.14, and also with boto3 1.28.0, the oldest version `requirements.txt` allows. I also broke the checks on purpose (MFA and root detection, the admin-policy filter, IPv6 rules, exit codes, output escaping) to confirm the tests notice.
+84 tests, no AWS account and no network. boto3 is mocked, CloudTrail events are written by hand from the documented format, and the HTML report is checked for escaping. They run on Python 3.9 to 3.14, and also with boto3 1.28.0, the oldest version `requirements.txt` allows. I also broke the checks on purpose (MFA and root detection, the admin-policy filter, IPv6 rules, exit codes, output escaping) to confirm the tests notice.
 
 Beyond the mocks, the whole tool has been run against [moto](https://github.com/getmoto/moto), an emulator of the AWS APIs, with the real boto3: an account set up badly on purpose (public bucket, SSH and IPv6 open to the world, a `*:*` policy, a console user without MFA) produced exactly the expected findings, and every API call the tool makes was accepted. An emulator is still not AWS: run the tool against a test account too.
 
@@ -138,7 +138,7 @@ Rules are kept apart from the AWS calls so they can be tested with plain diction
 ## Safety
 
 - Read-only, as above. Use a read-only IAM user or role, not an admin.
-- Reports and CloudTrail logs contain your account ID and resource names; the `.gitignore` keeps them out of commits. Never commit credentials.
+- Reports and CloudTrail logs contain your account ID and resource names. Save them outside this checkout (`-o ~/audits/before.json`). The `.gitignore` covers JSON, HTML and log files with any name, in any folder, but it is a safety net: it does not see a file added with `git add -f`. Never commit credentials.
 
 ## License
 

@@ -3,9 +3,13 @@ __pycache__/
 .venv/
 .env
 .aws/
-report*.json
-report*.html
 *.pem
-# log di CloudTrail: possono contenere dati dell'account, non committarli
+# report e log di CloudTrail contengono numero di account, risorse e indirizzi IP: con
+# qualunque nome e in qualunque cartella, tranne l'esempio inventato
+*.json
+*.jsonl
+*.json.gz
+*.html
+!/examples/sample-trail.json
 cloudtrail-logs/
-*.cloudtrail.json
+/private/
