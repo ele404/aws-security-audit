@@ -73,6 +73,27 @@ def fake_session():
     return session
 
 
+class ReportScopeTests(unittest.TestCase):
+    """Chi confronta due report (secure-cloud-lab) deve poter vedere se lo scope era lo stesso."""
+
+    def report(self, *argv):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch("aws_audit.cli.boto3.Session", return_value=fake_session()), \
+                contextlib.redirect_stdout(io.StringIO()):
+            path = os.path.join(folder, "r.json")
+            cli.main([*argv, "-o", path])
+            with open(path, encoding="utf-8") as handle:
+                return json.load(handle)
+
+    def test_regions_and_filter_are_recorded(self):
+        data = self.report("all", "--region", "eu-west-1", "--min-severity", "HIGH")
+        self.assertEqual((data["regions"], data["min_severity"]), (["eu-west-1"], "HIGH"))
+
+    def test_no_region_for_global_services(self):
+        data = self.report("s3")
+        self.assertEqual((data["regions"], data["min_severity"]), ([], "INFO"))
+
+
 class CollectorTests(unittest.TestCase):
     def test_s3(self):
         errors, stats = [], {"buckets": 0}

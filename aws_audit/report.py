@@ -23,7 +23,7 @@ th { background: #f0f0f0; }
 """
 
 
-def build_report(identity, services, findings, errors, stats, started, finished, min_severity="INFO"):
+def build_report(identity, services, findings, errors, stats, started, finished, min_severity="INFO", regions=None):
     ordered = sort_findings(findings)
     shown = filter_findings(ordered, min_severity)
     score = risk_score(findings)
@@ -32,6 +32,9 @@ def build_report(identity, services, findings, errors, stats, started, finished,
         "account": identity.get("Account", "unknown"),
         "caller_arn": identity.get("Arn", "unknown"),
         "services": services,
+        # con che scope: due report si confrontano solo se e' lo stesso
+        "regions": regions or [],
+        "min_severity": min_severity,
         "started_utc": started.isoformat(),
         "finished_utc": finished.isoformat(),
         "checked": stats,

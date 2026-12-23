@@ -62,7 +62,7 @@ def run(args):
     now = started
     stats = {}
     findings, errors = [], []
-    services = []
+    services, regions = [], []
     identity = {}
 
     if needs_aws(args.command):
@@ -104,7 +104,7 @@ def run(args):
 
     worst = max((SEVERITY_RANK[f.severity] for f in findings), default=-1)
     report = build_report(identity, services, findings, errors, stats, started,
-                          datetime.now(timezone.utc), args.min_severity)
+                          datetime.now(timezone.utc), args.min_severity, regions)
     return report, worst
 
 
